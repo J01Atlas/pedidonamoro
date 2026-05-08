@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Pedido de Namoro ♡ Hotline Miami Style</title>
+    <!-- Canvas Confetti Library -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #ffb7d2 0%, #ff9ebf 100%);
+            font-family: 'Segoe UI', 'Poppins', 'Montserrat', system-ui, -apple-system, 'Verdana', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow-x: hidden;
+            cursor: default;
+        }
+
+        /* Camada de corações flutuantes e rosas (background animado) */
+        .floaters-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+            overflow: hidden;
+        }
+
+        .floating-item {
+            position: absolute;
+            font-size: 1.6rem;
+            animation: floatUp 9s linear infinite;
+            opacity: 0.7;
+            filter: drop-shadow(0 0 2px rgba(255, 80, 120, 0.5));
+            pointer-events: none;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.8;
+            }
+            90% {
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(-20vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* janela principal estilo "hotline miami retrô" */
+        .card {
+            position: relative;
+            z-index: 20;
+            background: rgba(255, 235, 245, 0.92);
+            backdrop-filter: blur(3px);
+            width: 90%;
+            max-width: 600px;
+            border-radius: 48px;
+            padding: 2rem 1.8rem 2.5rem;
+            box-shadow: 0 30px 40px rgba(0, 0, 0, 0.25), 0 0 0 5px #ff80a5, 0 0 0 12px #ffd9e6;
+            transition: all 0.2s ease;
+            text-align: center;
+            border: 1px solid rgba(255, 200, 220, 0.8);
+        }
+
+        /* título com alternância (vermelho <-> rosa chiclete) */
+        .neon-title {
+            font-size: 2.6rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 2rem;
+            text-shadow: 3px 3px 0px #ff3b6f, 6px 6px 0px rgba(0,0,0,0.2);
+            transition: color 0.25s ease;
+            animation: pulseGlow 0.9s infinite alternate;
+            word-break: keep-all;
+        }
+
+        /* animação de alternância entre vermelho e rosa chiclete (hotline vibe) */
+        @keyframes pulseGlow {
+            0% {
+                color: #ff2a5e;
+                text-shadow: 0 0 2px #ff99bb, 3px 3px 0 #a00f3a;
+            }
+            100% {
+                color: #ff69b4;
+                text-shadow: 0 0 10px #ffb6c1, 4px 4px 0 #ff3080;
+            }
+        }
+
+        /* container dos botoes */
+        .buttons-area {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+            margin: 2rem 0 1rem;
+            position: relative;
+            min-height: 100px;
+        }
+
+        /* estilo do botão SIM (retângulo com sombra pesada) */
+        .btn-sim {
+            background: #ff477e;
+            border: none;
+            font-size: 2rem;
+            font-weight: bold;
+            padding: 0.9rem 2rem;
+            border-radius: 20px;
+            color: white;
+            text-shadow: 2px 2px 0 #9e1e46;
+            box-shadow: 12px 12px 0 rgba(0, 0, 0, 0.25), 0 5px 15px rgba(0,0,0,0.3);
+            cursor: pointer;
+            transition: all 0.1s linear;
+            letter-spacing: 2px;
+            font-family: inherit;
+            width: 140px;
+            backdrop-filter: blur(2px);
+        }
+
+        .btn-sim:active {
+            transform: translate(4px, 4px);
+            box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.25);
+        }
+
+        /* estilo do botão NÃO (mesmo estilo visual do título, mas móvel) */
+        .btn-nao {
+            background: transparent;
+            border: 3px solid #ff376e;
+            font-size: 2rem;
+            font-weight: bold;
+            padding: 0.8rem 1.5rem;
+            border-radius: 30px;
+            color: #ff2a5e;
+            text-shadow: 0 0 2px #ff99bb;
+            backdrop-filter: blur(2px);
+            cursor: pointer;
+            transition: all 0.05s linear;
+            font-family: inherit;
+            width: 140px;
+            background-color: rgba(255, 220, 235, 0.4);
+            letter-spacing: 2px;
+        }
+
+        /* efeito de rastro / blur estilo Hotline Miami ao se mover */
+        .trail-blur {
+            filter: blur(6px);
+            opacity: 0.7;
+            transition: filter 0.08s linear, opacity 0.08s;
+        }
+
+        /* segunda sessão (eu te amo) - inicialmente escondida */
+        .segunda-sessao {
+            display: none;
+            margin-top: 1.2rem;
+            padding-top: 1rem;
+            border-top: 2px dashed #ff90b5;
+            animation: fadeInUp 0.6s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .eu-te-amo {
+            font-size: 3rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ff3366, #ff85b3);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 6px #ffb6d1;
+            letter-spacing: 3px;
+            margin-bottom: 1rem;
+            animation: heartbeat 1.2s infinite;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1);}
+            50% { transform: scale(1.08); text-shadow: 0 0 12px #ff4d7a;}
+        }
+
+        .declaracao {
+            font-size: 1.25rem;
+            line-height: 1.45;
+            color: #a1224b;
+            background: rgba(255, 250, 240, 0.7);
+            padding: 1rem;
+            border-radius: 48px;
+            font-weight: 600;
+            margin-top: 0.8rem;
+            backdrop-filter: blur(4px);
+        }
+
+        /* container para rosas e buquês na segunda sessão + corações extra */
+        .rosas-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            margin: 25px 0 15px;
+            font-size: 2.3rem;
+        }
+
+        .rosas-container span {
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2));
+            animation: sway 3s infinite ease-in-out;
+            display: inline-block;
+        }
+
+        @keyframes sway {
+            0% { transform: rotate(-5deg);}
+            50% { transform: rotate(8deg);}
+            100% { transform: rotate(-5deg);}
+        }
+
+        /* responsivo */
+        @media (max-width: 520px) {
+            .card { padding: 1.5rem; }
+            .neon-title { font-size: 1.9rem; }
+            .btn-sim, .btn-nao { width: 110px; font-size: 1.5rem; padding: 0.6rem 1rem; }
+            .eu-te-amo { font-size: 2.2rem; }
+            .declaracao { font-size: 1rem; }
+        }
+
+        /* ocultar movimento até que o NÃO seja clicado */
+        .hidden-move {
+            transition: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="floaters-container" id="floatersContainer"></div>
+
+<div class="card" id="mainCard">
+    <div class="neon-title" id="dynamicTitle">QUER NAMORAR COMIGO?</div>
+
+    <div class="buttons-area" id="buttonsArea">
+        <button class="btn-sim" id="simBtn">SIM</button>
+        <button class="btn-nao" id="naoBtn">NÃO</button>
+    </div>
+
+    <!-- Sessão de sucesso (aparece ao clicar SIM) -->
+    <div class="segunda-sessao" id="segundaSessao">
+        <div class="eu-te-amo">EU TE AMO! 💖</div>
+        <div class="declaracao">
+            Eu te amo, minha princesa, quero fazê-la a mulher mais feliz desse mundo, <br>
+            fico feliz que tenha me dado uma chance, sou um garoto de sorte por ter você. 💕
+        </div>
+        <div class="rosas-container" id="rosasBuque">
+            <!-- rosas e buquês e corações serão inseridos dinamicamente também, mas já colocamos muitos ícones -->
+        </div>
+    </div>
+</div>
+
+<script>
+    // --------------------------------------------------------------
+    // 1) GERADOR DE CORAÇÕES, ROSAS E FLUTUANTES (em todo o fundo)
+    // --------------------------------------------------------------
+    const floatContainer = document.getElementById('floatersContainer');
+    const emojisList = ['❤️', '💖', '💗', '💓', '💕', '💞', '🌸', '🌹', '🥀', '🌷', '💐', '🌺', '🌸', '❤️‍🔥', '💘'];
+    // corações + rosas e pequenos buquês representados por 🌹💐🌷
+    
+    function createFloatingItem() {
+        const item = document.createElement('div');
+        item.classList.add('floating-item');
+        // Escolhe aleatório entre corações e flores
+        const randomEmoji = emojisList[Math.floor(Math.random() * emojisList.length)];
+        item.innerText = randomEmoji;
+        const size = Math.floor(Math.random() * 24) + 18; // 18px a 42px
+        item.style.fontSize = size + 'px';
+        item.style.left = Math.random() * 100 + '%';
+        const duration = Math.random() * 7 + 5; // 5~12s
+        item.style.animationDuration = duration + 's';
+        item.style.animationDelay = Math.random() * 5 + 's';
+        item.style.opacity = Math.random() * 0.5 + 0.3;
+        floatContainer.appendChild(item);
+        // remover após animação para não sobrecarregar
+        setTimeout(() => {
+            if(item && item.remove) item.remove();
+        }, duration * 1000 + 500);
+    }
+    
+    // criar um monte de flutuantes a cada 500ms
+    let floatInterval = setInterval(() => {
+        createFloatingItem();
+        // as vezes dois simultâneos
+        if(Math.random() > 0.6) createFloatingItem();
+    }, 550);
+    
+    // também preencher instantaneamente alguns
+    for(let i=0;i<25;i++) {
+        setTimeout(() => createFloatingItem(), i*120);
+    }
+    
+    // --------------------------------------------------------------
+    // LÓGICA DO BOTÃO NÃO (movimento com rastro, blur, 5 tentativas)
+    // --------------------------------------------------------------
+    const naoBtn = document.getElementById('naoBtn');
+    const simBtn = document.getElementById('simBtn');
+    const buttonsArea = document.getElementById('buttonsArea');
+    let naoClicksRemaining = 5;      // número de vezes que pode fugir
+    let isMoving = false;            // evitar spamm durante movimento
+    let currentBlurTimeout = null;
+    
+    // função para gerar coordenada aleatória dentro da área de botões (relativo ao container pai)
+    function getRandomPosition(btnElement) {
+        const areaRect = buttonsArea.getBoundingClientRect();
+        const btnRect = btnElement.getBoundingClientRect();
+        // limites para não sair da área visível, mas mantendo no card (evitar overflow esquisito)
+        const maxLeft = Math.max(10, areaRect.width - btnRect.width - 20);
+        const maxTop = Math.max(10, areaRect.height - btnRect.height - 20);
+        const randLeft = Math.random() * maxLeft;
+        const randTop = Math.random() * maxTop;
+        return { x: randLeft, y: randTop };
+    }
+    
+    // efeito de rastro + blur estilo hotline: aplicamos uma classe de blur e criamos um clone?
+    // Requisito: "quando for clicado no não, ele se moverá para uma direção aleatória, quero que o movimento do não use uma espécie de rastro, como um blur"
+    // Para simular rastro/blur: antes de mover, adicionamos uma classe que dá blur e opacidade reduzida, e após breve tempo reposicionamos.
+    // Também faremos um pequeno clone "fantasma" que desaparece? Melhor: animação rápida de múltiplos passos.
+    // Implementação mais elegante: aplicamos classe .trail-blur no botão, depois mudamos posição, depois tiramos blur.
+    // Mas para parecer rastro, podemos no início do clique criar um clone do botão com blur e desaparecer?
+    // Vou fazer algo legal: adicionar um elemento clone com blur que some rápido, e aplicar movimento no original.
+    function applyTrailAndMove(btn) {
+        if (isMoving) return;
+        if (naoClicksRemaining <= 0) return; // já sumiu
+        
+        isMoving = true;
+        
+        // 1) criar efeito "rastro": um clone do botão com blur e fade-out
+        const clone = btn.cloneNode(true);
+        clone.style.position = 'absolute';
+        clone.style.top = btn.offsetTop + 'px';
+        clone.style.left = btn.offsetLeft + 'px';
+        clone.style.margin = '0';
+        clone.style.pointerEvents = 'none';
+        clone.classList.add('trail-blur');
+        clone.style.transition = 'opacity 0.2s ease, filter 0.1s';
+        clone.style.opacity = '0.9';
+        buttonsArea.style.position = 'relative';
+        buttonsArea.appendChild(clone);
+        
+        // rapidamente desvanecer o clone
+        setTimeout(() => {
+            clone.style.opacity = '0';
+            clone.style.filter = 'blur(12px)';
+            setTimeout(() => {
+                if(clone && clone.remove) clone.remove();
+            }, 200);
+        }, 20);
+        
+        // 2) no original, aplicar também um breve blur durante movimento
+        btn.style.transition = 'all 0.1s cubic-bezier(0.2, 0.9, 0.6, 1.1)';
+        btn.classList.add('trail-blur');
+        
+        // 3) nova posição aleatória dentro do container
+        const newPos = getRandomPosition(btn);
+        btn.style.position = 'relative';
+        btn.style.left = newPos.x + 'px';
+        btn.style.top = newPos.y + 'px';
+        // força reflow
+        void btn.offsetHeight;
+        
+        // remover blur após o fim do movimento 
+        setTimeout(() => {
+            btn.classList.remove('trail-blur');
+            btn.style.transition = '';
+            isMoving = false;
+        }, 150);
+        
+        // decrementar tentativas
+        naoClicksRemaining--;
+        
+        // se acabaram as 5 vezes, remover o botão Não com efeito de desintegração/blur sumindo
+        if (naoClicksRemaining === 0) {
+            // desaparece gradualmente e depois remove
+            vanishNaoButton(btn);
+        }
+    }
+    
+    function vanishNaoButton(btn) {
+        // efeito estilo hotline: blur intenso + fade out e remover do DOM
+        btn.style.transition = 'all 0.25s ease-out';
+        btn.style.filter = 'blur(8px)';
+        btn.style.opacity = '0';
+        btn.style.transform = 'scale(0.8)';
+        setTimeout(() => {
+            if(btn && btn.remove) btn.remove();
+            // garantir que se não houver botão não, apenas sim permaneça
+        }, 250);
+    }
+    
+    // evento de clique no NÃO
+    naoBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (naoClicksRemaining > 0 && !isMoving) {
+            applyTrailAndMove(naoBtn);
+        } else if (naoClicksRemaining === 0) {
+            // se já desapareceu, ignora
+            return;
+        }
+    });
+    
+    // --------------------------------------------------------------
+    // SIM: confetes + segunda sessão com rosas/buquês/corações extras
+    // --------------------------------------------------------------
+    let alreadyConfirmed = false;  // evitar múltiplos disparos
+    
+    function soltarConfetes() {
+        // confetes clássicos de romance + cores rosa, vermelho, dourado
+        canvasConfetti({ particleCount: 150, spread: 80, origin: { y: 0.6 }, colors: ['#ff3b6f', '#ff85b3', '#ffc0cb', '#ffd966'], startVelocity: 18 });
+        canvasConfetti({ particleCount: 80, spread: 120, origin: { y: 0.5, x: 0.3 }, startVelocity: 22, colors: ['#ff69b4', '#ffb347'] });
+        canvasConfetti({ particleCount: 80, spread: 120, origin: { y: 0.5, x: 0.7 }, startVelocity: 22, colors: ['#ff1e4d', '#ffb6c1'] });
+        setTimeout(() => {
+            canvasConfetti({ particleCount: 300, spread: 100, origin: { y: 0.7 }, startVelocity: 12, colors: ['#ff90b5', '#f7c6d3', '#ff4d6d'] });
+        }, 180);
+    }
+    
+    // preencher a segunda sessão com muito amor (rosas, buquês e corações toda parte)
+    function showRomanticSession() {
+        const segundaDiv = document.getElementById('segundaSessao');
+        segundaDiv.style.display = 'block';
+        
+        // Adicionar dezenas de elementos florais e corações no container de rosas
+        const rosasContainerDiv = document.getElementById('rosasBuque');
+        rosasContainerDiv.innerHTML = ''; // limpar se já existir
+        const flowersAndHearts = ['🌹','💐','🌷','🌺','🌸','🌼','🥀','💐','🌻','🌹','❤️','💖','💝','🌹','💐','💕','🌷','🌼','💖','🌹','💐','💞'];
+        // criamos muitos elementos visuais que giram
+        for(let i=0; i<28; i++) {
+            const span = document.createElement('span');
+            const randIndex = Math.floor(Math.random() * flowersAndHearts.length);
+            span.innerText = flowersAndHearts[randIndex];
+            span.style.fontSize = (Math.random() * 20 + 26) + 'px';
+            span.style.margin = '0 5px';
+            span.style.animationDelay = (Math.random() * 1.5) + 's';
+            rosasContainerDiv.appendChild(span);
+        }
+        
+        // também injetamos corações flutuantes extras e rosas por todo background intensificado
+        // apenas para garantir que na segunda sessão tenha mais volume: adicionar novo intervalo de flores extras temporário
+        const extraRoseInterval = setInterval(() => {
+            const extraDiv = document.createElement('div');
+            extraDiv.classList.add('floating-item');
+            const roseVariant = ['🌹','💐','🌷','🌺','🌸','❤️','💕','💖','🌹','💐'];
+            extraDiv.innerText = roseVariant[Math.floor(Math.random() * roseVariant.length)];
+            extraDiv.style.fontSize = Math.floor(Math.random() * 30 + 20) + 'px';
+            extraDiv.style.left = Math.random() * 100 + '%';
+            extraDiv.style.animationDuration = Math.random() * 5 + 4 + 's';
+            extraDiv.style.opacity = '0.8';
+            floatContainer.appendChild(extraDiv);
+            setTimeout(() => { if(extraDiv && extraDiv.remove) extraDiv.remove(); }, 6000);
+        }, 400);
+        
+        // parar esse extra depois de 12 segundos, mas manter fluidez
+        setTimeout(() => clearInterval(extraRoseInterval), 15000);
+        
+        // Também adicionar um efeito sonoro silencioso? não pediu, mas fica visual emocional.
+        // Garantir que o título não suma, mas podemos manter como está.
+    }
+    
+    simBtn.addEventListener('click', () => {
+        if(alreadyConfirmed) return;
+        alreadyConfirmed = true;
+        
+        // soltar confetes maravilhosos
+        soltarConfetes();
+        
+        // mostrar a segunda sessão (EU TE AMO! + texto + rosas/buquês)
+        showRomanticSession();
+        
+        // adicional: desabilitar o botão NÃO se ainda existir, para não atrapalhar
+        if(naoBtn && naoBtn.parentNode) {
+            // se ainda nao sumiu, aplicamos um fade e desabilitamos
+            naoBtn.style.pointerEvents = 'none';
+            naoBtn.style.transition = '0.2s';
+            naoBtn.style.opacity = '0.4';
+            naoBtn.style.filter = 'grayscale(0.3)';
+        }
+        
+        // opcional: trocar o título ou manter mas pode acrescentar algo
+        const title = document.getElementById('dynamicTitle');
+        title.style.animation = 'none';
+        title.innerText = '❤️ ACEITOU! ❤️';
+        title.style.color = '#ff1468';
+        title.style.textShadow = '0 0 6px #ffb6c1';
+        setTimeout(() => {
+            title.style.animation = 'pulseGlow 0.9s infinite alternate';
+        }, 300);
+        
+        // adicionar ainda mais corações flutuantes maciços por toda parte
+        for(let i=0;i<60;i++) {
+            setTimeout(() => createFloatingItem(), i*45);
+        }
+    });
+    
+    // Prevenir que botão SIM seja movido ou algo inesperado; fixar posição original do NÃO
+    // garantir layout inicial dos botões sem deslocamento
+    window.addEventListener('load', () => {
+        // define posição relativa inicial do botão NÃO para evitar quebras
+        naoBtn.style.position = 'relative';
+        naoBtn.style.left = '0px';
+        naoBtn.style.top = '0px';
+        simBtn.style.position = 'relative';
+        // Criar um fluxo extra de corações e rosas já no começo, intensificar pedido
+        for(let i=0;i<45;i++) {
+            setTimeout(createFloatingItem, i*70);
+        }
+        // também garantir que no fundo surjam buquês
+    });
+    
+    // efeito de alternância entre vermelho e rosa chiclete já implementado na CSS
+    // para mais corações instantâneos nos cliques futuros
+    
+    // (Opcional) Se o usuário clicar muitas vezes depois do sim, não quebrar
+    // Também bloquear novos movimentos do não após fim dos cliques
+    // tudo redondinho!
+    
+    // Estilo extra para rastro nao criar conflito
+    // O clone do botão não deve herdar eventos
+    // Fim do script hotline miami pedido de namoro.
+    
+    // Caso o botão NÃO seja removido antes de acabar os cliques e ainda assim sobre, tudo ok.
+    // Adicionando um fallback de "não desapareceu" se clicarem após sumir nao existe
+    // Já com a lógica vanish, remove o botão.
+    
+    // Acessórios: feito!
+    
+    // PARA SUBIR NO GITHUB (INSTRUÇÕES):
+    // 1. Salve o código completo como "index.html" ou "pedido.html"
+    // 2. Crie um repositório no GitHub (botão New)
+    // 3. No seu computador, abra terminal/prompt na pasta do arquivo
+    // 4. Comandos:
+    //    git init
+    //    git add index.html
+    //    git commit -m "pedido de namoro hotline miami style"
+    //    git branch -M main
+    //    git remote add origin https://github.com/SEU_USUARIO/SEU_REPOSITORIO.git
+    //    git push -u origin main
+    // 5. Depois vá em Settings > Pages > branch main / root e salve. O link ficará: https://SEU_USUARIO.github.io/SEU_REPOSITORIO
+    // Agora é só enviar o link para a pessoa amada!
+    
+</script>
+</body>
+</html>
